@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>For You ❤️</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to right, #ffdde1, #ee9ca7);
+            overflow: hidden;
+        }
+
+        .box {
+            margin-top: 100px;
+            background: white;
+            display: inline-block;
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            margin: 10px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .yes {
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        .no {
+            background-color: #ccc;
+        }
+
+        /* 💖 Love text animation */
+        .love-text {
+            font-size: 60px;
+            color: #ff1a4d;
+            margin-top: 20px;
+            opacity: 0;
+            text-shadow: 0 0 10px #ff4d6d, 0 0 20px #ff4d6d;
+            animation: fadeIn 2s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* 💖 Floating hearts */
+        .heart {
+            position: fixed;
+            bottom: 0;
+            color: #ff4d6d;
+            font-size: 20px;
+            animation: floatUp 4s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-800px); opacity: 0; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="box">
+    <h1>Hey Hasini❤️</h1>
+    <p>I want to ask you something💕</p>
+    <h2>Will you be my Valentine? ❤️</h2>
+    <h3 id="msg"></h3>
+
+    <button class="yes" onclick="sendAnswer('yes')">Yes 😍</button>
+    <button class="no" onclick="sendAnswer('no')" id="noBtn">No 😢</button>
+</div>
+
+<script>
+async function sendAnswer(choice) {
+    let res = await fetch("/answer", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({choice: choice})
+    });
+
+    let data = await res.json();
+    document.getElementById("msg").innerText = data.reply;
+
+    if (choice === "no") moveButton();
+
+    if (choice === "yes") {
+        document.body.innerHTML = `<h1 style="margin-top:150px;">😭❤️ You made me the happiest person ❤️</h1>`;
+        createHearts();
+
+        setTimeout(() => {
+            const loveText = document.createElement("h1");
+            loveText.classList.add("love-text");
+            loveText.innerText = "I love you ❤️";
+            document.body.appendChild(loveText);
+        }, 2000);
+    }
+}
+
+function moveButton() {
+    let btn = document.getElementById("noBtn");
+    btn.style.position = "absolute";
+    btn.style.top = Math.random() * 400 + "px";
+    btn.style.left = Math.random() * 400 + "px";
+}
+
+function createHearts() {
+    setInterval(() => {
+        let heart = document.createElement("div");
+        heart.innerText = "❤️";
+        heart.classList.add("heart");
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.fontSize = (Math.random() * 20 + 20) + "px";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 4000);
+    }, 300);
+}
+</script>
+
+</body>
+</html>
